@@ -20,36 +20,17 @@ The AI model used is `meta-llama/llama-3.3-70b-instruct` via OpenRouter (free ti
 
 ## Getting your own free OpenRouter API key
 
-The app includes a shared default key for convenience, but **it may hit rate limits during peak hours**. Getting your own free key takes 30 seconds:
+This app uses a bring-your-own-key (BYOK) model so no API keys are exposed in client-side code. Getting your own free key takes 30 seconds:
 
 1. Go to [openrouter.ai/keys](https://openrouter.ai/keys)
 2. Sign in with Google or GitHub
 3. Click **Create key**
 4. Copy the key (starts with `sk-or-v1-`)
-5. In the app, click **Advanced (API key)** and paste your key
+5. Paste your key into the **OpenRouter API key** field in the app
 
 Your key is free, never stored by this app, and only lives in your browser's memory for the session.
 
-> **Note for site owners:** The shared key has a daily usage cap. If it stops working, users will see an error prompting them to use their own key.
-
----
-
-## Setting up the default API key (for site owners)
-
-1. Get a free key at [openrouter.ai/keys](https://openrouter.ai/keys)
-2. Open `index.html` and find this section near the top of the `<script>` block:
-   ```javascript
-   const _a = 'sk-or-v1-';
-   const _b = 'REPLACE_PART2';
-   const _c = 'REPLACE_PART3';
-   ```
-3. Split your key after `sk-or-v1-` and fill in `_b` and `_c` with the two halves. Example:
-   ```javascript
-   const _a = 'sk-or-v1-';
-   const _b = 'abcdef1234';
-   const _c = '5678xyz_rest_of_key';
-   ```
-4. Save and deploy. The split is a light deterrent against scraping — it is not a security guarantee.
+> **Note for site owners:** Never embed an OpenRouter API key directly in `index.html` (even split or obfuscated) — automated scrapers harvest keys from public repositories and GitHub Pages. If you want to provide a shared key, route requests through a server-side proxy (e.g., Cloudflare Workers or Vercel Functions) with rate limiting.
 
 ---
 

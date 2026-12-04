@@ -76,7 +76,7 @@
     /* ─── Form elements ──────────────────────────────────────────── */
     label { display: block; font-size: 12px; font-weight: 600; color: var(--gray); margin-bottom: 5px; letter-spacing: .03em; }
     .field { margin-bottom: 14px; }
-    input[type=text], input[type=email], input[type=tel], input[type=url], select, textarea {
+    input[type=text], input[type=password], input[type=email], input[type=tel], input[type=url], select, textarea {
       width: 100%; padding: 9px 11px; border: 1px solid var(--bdr);
       border-radius: 6px; font-size: 13px; font-family: 'Inter', sans-serif;
       color: var(--black); background: #fafbfc; transition: border-color .15s;
@@ -377,7 +377,7 @@
 <header class="app-header">
   <div class="app-logo">Resume<span>AI</span></div>
   <div class="app-tagline">Generate a professional resume in seconds · Free · No signup</div>
-  <span class="key-badge" id="keyBadge">Shared key</span>
+  <span class="key-badge" id="keyBadge">API key required</span>
 </header>
 
 <!-- ─── Template banner ──────────────────────────────────────────── -->
@@ -620,18 +620,17 @@
 
     </div><!-- /tab-structured -->
 
-    <!-- Advanced -->
+    <!-- API key -->
     <div class="advanced-toggle" onclick="toggleAdvanced()">
-      🔑 Advanced (API key) <span style="margin-left:auto;font-size:10px">▶</span>
+      🔑 OpenRouter API key <span id="advanced-arrow" style="margin-left:auto;font-size:10px">▼</span>
     </div>
-    <div class="advanced-body" id="advanced-body">
+    <div class="advanced-body open" id="advanced-body">
       <div class="field">
-        <label>Your OpenRouter API key (overrides shared key)</label>
-        <input type="text" id="custom-key" placeholder="sk-or-v1-..." oninput="updateKeyBadge()">
+        <label>Your OpenRouter API key</label>
+        <input type="password" id="custom-key" autocomplete="off" placeholder="sk-or-v1-..." oninput="updateKeyBadge()">
       </div>
       <div class="api-notice">
-        This app uses a shared API key for convenience.<br>
-        For heavy use, get your own free key at
+        Bring your own free OpenRouter API key — get one at
         <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>
         (takes 30 seconds, no credit card needed).<br><br>
         <strong>Note:</strong> Keys are never stored or logged — they only live in memory during your session.
@@ -809,12 +808,8 @@ function clearPhoto() {
   });
 }
 
-// ─── API key (obfuscated default — replace parts with your key) ─────────────
-// Split into 3 parts to deter casual scraping. Not a security guarantee.
-const _a = '';
-const _b = 'REDACTED';
-const _c = 'REDACTED';
-const DEFAULT_KEY = _a + _b + _c;
+// ─── API key (bring your own OpenRouter key) ────────────────────────────────
+const DEFAULT_KEY = '';
 
 function getApiKey() {
   const custom = document.getElementById('custom-key').value.trim();
@@ -824,7 +819,7 @@ function getApiKey() {
 function updateKeyBadge() {
   const badge = document.getElementById('keyBadge');
   const custom = document.getElementById('custom-key').value.trim();
-  badge.textContent = custom ? 'Your key' : 'Shared key';
+  badge.textContent = custom ? 'Your key' : 'API key required';
   badge.style.background = custom ? '#f0fdf4' : '';
   badge.style.color = custom ? '#166534' : '';
   badge.style.borderColor = custom ? '#86efac' : '';
@@ -924,7 +919,9 @@ function toggleAcc(header) {
 }
 
 function toggleAdvanced() {
-  document.getElementById('advanced-body').classList.toggle('open');
+  const open = document.getElementById('advanced-body').classList.toggle('open');
+  const arrow = document.getElementById('advanced-arrow');
+  if (arrow) arrow.textContent = open ? '▼' : '▶';
 }
 
 // ─── Char counter ────────────────────────────────────────────────────────────
@@ -1153,8 +1150,9 @@ async function generate() {
   }
 
   const apiKey = getApiKey();
-  if (apiKey.includes('REPLACE_PART')) {
-    showError('No API key configured. Please open the Advanced section and paste your OpenRouter key, or ask the site owner to set the default key.');
+  if (!apiKey) {
+    document.getElementById('advanced-body').classList.add('open');
+    showError('No API key configured. Please enter your free OpenRouter API key above (get one at openrouter.ai/keys).');
     return;
   }
 
